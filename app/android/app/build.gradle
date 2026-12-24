@@ -7,11 +7,16 @@ def junitVersion = rootProject.ext.junitVersion
 def androidxJunitVersion = rootProject.ext.androidxJunitVersion
 def androidxEspressoCoreVersion = rootProject.ext.androidxEspressoCoreVersion
 
+// A demo web build leaves this marker (see vite.config.js). The demo app then gets its own name and ID,
+// so it installs next to the real app instead of replacing it.
+def isDemo = file('src/main/assets/public/demo-mode.txt').exists()
+
 android {
     namespace = "bd.gov.iedcr.antibioticwatch"
     compileSdk = rootProject.ext.compileSdkVersion
     defaultConfig {
-        applicationId "bd.gov.iedcr.antibioticwatch"
+        applicationId isDemo ? "bd.gov.iedcr.antibioticwatch.demo" : "bd.gov.iedcr.antibioticwatch"
+        manifestPlaceholders = [appLabel: isDemo ? "Antibiotic Watch (Demo)" : "Antibiotic Watch"]
         minSdkVersion rootProject.ext.minSdkVersion
         versionCode 1
         versionName "1.0"

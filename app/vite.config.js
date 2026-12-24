@@ -10,6 +10,15 @@ const base64Import = () => ({
   load(id) { if (id.endsWith('?b64')) return `export default ${JSON.stringify(readFileSync(id.slice(0, -4)).toString('base64'))}` }
 })
 
+// Demo builds carry their own name, and leave a marker file that the Android build reads
+// (it then installs as a separate app, "Antibiotic Watch (Demo)", next to the real one).
+const DEMO_NAME = 'Antibiotic Watch (Demo)'
+const demoMarker = (mode) => ({
+  name: 'demo-name-and-marker',
+  transformIndexHtml(html) { return mode === 'demo' ? html.replace('<title>Antibiotic Watch</title>', `<title>${DEMO_NAME}</title>`) : html },
+  generateBundle() { if (mode === 'demo') this.emitFile({ type: 'asset', fileName: 'demo-mode.txt', source: 'demo\n' }) }
+})
+
 // Live build: set VITE_SUPABASE_URL and VITE_SUPABASE_ANON_KEY in .env.production.
 // Demo build (vite build --mode demo): no server; the database runs in the browser with invented data.
 export default defineConfig(({ mode }) => ({
@@ -17,12 +26,13 @@ export default defineConfig(({ mode }) => ({
   plugins: [
     react(),
     base64Import(),
+    demoMarker(mode),
     VitePWA({
       registerType: 'autoUpdate',
       injectRegister: false,
       manifest: {
-        name: 'Antibiotic Watch',
-        short_name: 'Antibiotic Watch',
+        name: mode === 'demo' ? DEMO_NAME : 'Antibiotic Watch',
+        short_name: mode === 'demo' ? 'AW Demo' : 'Antibiotic Watch',
         description: 'Weekly antibiotic count for IMCI corners',
         theme_color: '#14532d',
         background_color: '#ffffff',

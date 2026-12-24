@@ -2,9 +2,10 @@
 // National Newborn Health and IMCI Programme before real use.
 import { useStore } from './store/store.js'
 import { bnDigits } from './engine/calc.js'
+import { MODE } from './config.js'
 
 const T = {
-  app: ['Antibiotic Watch', 'অ্যান্টিবায়োটিক ওয়াচ'],
+  app: MODE === 'demo' ? ['Antibiotic Watch (Demo)', 'অ্যান্টিবায়োটিক ওয়াচ (ডেমো)'] : ['Antibiotic Watch', 'অ্যান্টিবায়োটিক ওয়াচ'],
   tagline: ['IMCI corner weekly count', 'আইএমসিআই কর্নারের সাপ্তাহিক গণনা'],
   // roles
   'role.counter': ['Counter', 'গণনাকারী'],
