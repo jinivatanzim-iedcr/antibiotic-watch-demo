@@ -6,6 +6,7 @@ import m1 from '../../../supabase/migrations/20261223000001_core.sql?raw'
 import m2 from '../../../supabase/migrations/20261223000002_logic.sql?raw'
 import m3 from '../../../supabase/migrations/20261223000003_api.sql?raw'
 import m4 from '../../../supabase/migrations/20261223000004_rls.sql?raw'
+import m5 from '../../../supabase/migrations/20261228000005_card_and_received.sql?raw'
 import seed from '../../../supabase/demo/demo_seed.sql?raw'
 
 // Each reset moves to a new database name. Deleting the old one can wait for ever when another tab has it open,
@@ -13,7 +14,7 @@ import seed from '../../../supabase/demo/demo_seed.sql?raw'
 const GEN_KEY = 'aw-demo-gen'
 let memGen = 0
 const gen = () => { try { return Number(localStorage.getItem(GEN_KEY)) || memGen } catch { return memGen } }
-const dbName = (g) => 'aw-demo-v3-' + g
+const dbName = (g) => 'aw-demo-v4-' + g
 const drop = (name) => { try { indexedDB.deleteDatabase('/pglite/' + name) } catch { /* best effort */ } }
 let dbPromise = null
 let offlineSim = false
@@ -32,7 +33,7 @@ async function open(onProgress) {
   const ok = (await db.query("select to_regclass('public.districts') is not null as ok")).rows[0].ok
   if (!ok) {
     onProgress?.('schema')
-    for (const sql of [shim, m1, m2, m3, m4, seed]) await db.exec(sql)
+    for (const sql of [shim, m1, m2, m3, m4, m5, seed]) await db.exec(sql)
   }
   const has = (await db.query('select exists (select 1 from public.districts where is_demo) as has')).rows[0].has
   if (!has) { onProgress?.('seed'); await db.query('select demo.seed()') }

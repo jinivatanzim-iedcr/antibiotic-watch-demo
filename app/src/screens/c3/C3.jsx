@@ -4,7 +4,7 @@ import { useStore, rows } from '../../store/store.js'
 import { useT } from '../../i18n.js'
 import { Card, Choices, Field, Note, Pill, Empty } from '../../ui/kit.jsx'
 import { redLine, weekLabel, dateLabel, monthLabel, pct, localToday } from '../../engine/calc.js'
-import { byId, cornerName } from '../../select.js'
+import { byId, cornerName, unreadDays, daysBetween } from '../../select.js'
 
 export default function C3() {
   const s = useStore(); const t = useT()
@@ -46,6 +46,7 @@ export default function C3() {
       <FlagsCard t={t} flags={flags} byCorner={byCorner} />
       <OverdueCard t={t} tasks={rows(s, 'tasks').filter((x) => inScope.has(x.corner_id) && x.status === 'open' && x.due_date < today)} byCorner={byCorner} />
     </div>
+    <UnreadCard t={t} s={s} inScope={inScope} byCorner={byCorner} today={today} />
     <Safety t={t} s={s} inScope={inScope} week={funnelWeek} byCorner={byCorner} />
     <Monthly t={t} s={s} inScope={inScope} byCorner={byCorner} />
   </>)
@@ -113,6 +114,16 @@ function FlagsCard({ t, flags, byCorner }) {
 function OverdueCard({ t, tasks, byCorner }) {
   return (<Card title={t('overdueTasks')}>{!tasks.length ? <Empty>{t('noOverdue')}</Empty> : (<ul className="list">{tasks.sort((a, b) => a.due_date.localeCompare(b.due_date)).map((x) => (<li key={x.id}>
     <b>{cornerName(byCorner[x.corner_id], t.lang)}</b> · {t('task.' + x.kind)} <Pill s="red">{t('overdue')} · {t('due', { d: dateLabel(x.due_date, t.lang) })}</Pill></li>))}</ul>)}</Card>)
+}
+
+// Saturday messages the UH&FPO has not marked "received" within the set number of days (3 unless the Admin changes it).
+function UnreadCard({ t, s, inScope, byCorner, today }) {
+  const days = unreadDays(s)
+  const late = rows(s, 'message_status').filter((m) => inScope.has(m.corner_id) && !m.received_at && daysBetween(m.delivered_on, today) > days)
+    .sort((a, b) => a.delivered_on.localeCompare(b.delivered_on))
+  return (<Card title={t('unreadTitle')}><p className="mut small">{t('unreadHelp', { d: t.num(days) })}</p>
+    {!late.length ? <Empty>{t('unreadNone')}</Empty> : (<ul className="list">{late.map((m) => (<li key={m.corner_id + m.week_start}>
+      <b>{cornerName(byCorner[m.corner_id], t.lang)}</b> · {weekLabel(m.week_start, t.lang)} <Pill s="red">{t('unreadFor', { d: t.num(daysBetween(m.delivered_on, today)) })}</Pill></li>))}</ul>)}</Card>)
 }
 
 const ratio = (a, b) => (b ? a / b : null)

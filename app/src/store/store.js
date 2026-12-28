@@ -6,10 +6,11 @@ import * as C from './crypto.js'
 import { OFFLINE_DAYS_DEFAULT } from '../config.js'
 
 export const TABLES = ['districts', 'upazilas', 'facilities', 'corners', 'profiles', 'invitations', 'baselines', 'counts', 'count_rows', 'picks',
-  'checks', 'check_answers', 'indicators', 'weekly_quality', 'flags', 'tasks', 'visits', 'messages', 'cards', 'receipts', 'monthly_dhis2', 'sync_conflicts']
+  'checks', 'check_answers', 'indicators', 'weekly_quality', 'flags', 'tasks', 'visits', 'messages', 'cards', 'receipts', 'message_status', 'monthly_dhis2', 'sync_conflicts']
 const PK = {
   indicators: (r) => `${r.corner_id}|${r.week_start}|${r.illness}`,
   weekly_quality: (r) => `${r.corner_id}|${r.week_start}`,
+  message_status: (r) => `${r.corner_id}|${r.week_start}`,
   profiles: (r) => r.user_id,
   invitations: (r) => r.email,
   baselines: (r) => `${r.district_id}|${r.illness}`,

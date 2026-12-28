@@ -92,7 +92,7 @@ begin
   if exists (select 1 from public.districts where is_demo) then return 'demo already present'; end if;
   perform setseed(0.42);
   insert into public.districts(name_en, name_bn, pilot_start, is_demo, settings)
-  values ('Demo district (invented)', 'ডেমো জেলা (কাল্পনিক)', w1, true, '{"allow_current_week": true, "auto_send_cards": false}'::jsonb) returning id into d;
+  values ('Demo district (invented)', 'ডেমো জেলা (কাল্পনিক)', w1, true, '{"allow_current_week": true, "auto_send_cards": true, "unread_days": 3}'::jsonb) returning id into d;
   for k in 1..9 loop
     insert into public.upazilas(district_id, name_en, name_bn)
     values (d, case when k = 1 then 'District HQ' else 'Upazila ' || codes[k] end, case when k = 1 then 'জেলা সদর' else 'উপজেলা ' || codes[k] end) returning id into up;
@@ -158,13 +158,15 @@ begin
       end loop;
     end loop;
     if wi = 8 then perform demo.call('admin@demo.aw', 'aw_admin_lock_baseline', '{}'::jsonb); end if;
-    -- the UH&FPO sends each corner its card; the UHC C provider taps "received"
-    for t in select k2.id, k2.corner_id, k2.week_start from public.cards k2 where k2.week_start = w and k2.status = 'draft' loop
-      continue when t.week_start = w16 and t.corner_id = corner_ids[4];
-      perform demo.call('uhfpo.' || lower(codes[array_position(corner_ids, t.corner_id)]) || '@demo.aw', 'aw_send_card', jsonb_build_object('card_id', t.id));
-      if t.corner_id = corner_ids[4] then
-        perform demo.call('provider.c@demo.aw', 'aw_acknowledge', jsonb_build_object('item_type', 'card', 'item_id', t.id));
-      end if;
+    -- cards go to the corners by themselves; the UHC C provider taps "received"
+    for t in select k2.id from public.cards k2 where k2.week_start = w and k2.corner_id = corner_ids[4] and w < w16 loop
+      perform demo.call('provider.c@demo.aw', 'aw_acknowledge', jsonb_build_object('item_type', 'card', 'item_id', t.id));
+    end loop;
+    -- each UH&FPO taps "received" on his message; UHC F leaves one unread on purpose, UHC C's newest is for the demo user
+    for t in select m2.id, m2.corner_id from public.messages m2 where m2.week_start = w and m2.audience = 'uhfpo' loop
+      k := array_position(corner_ids, t.corner_id);
+      continue when (codes[k] = 'F' and wi = 15) or (codes[k] = 'C' and wi = 16);
+      perform demo.call('uhfpo.' || lower(codes[k]) || '@demo.aw', 'aw_acknowledge', jsonb_build_object('item_type', 'message', 'item_id', t.id));
     end loop;
     -- visits that were due before this Saturday
     for t in select * from public.tasks where status = 'open' and due_date < sat order by due_date loop

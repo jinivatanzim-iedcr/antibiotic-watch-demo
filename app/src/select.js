@@ -13,3 +13,7 @@ export const indicatorsFor = (s, cornerId, illness) => rows(s, 'indicators').fil
 export const baselineFor = (s, illness) => rows(s, 'baselines').find((b) => b.illness === illness)
 export const districtSettings = (s) => Object.values(s.cache.tables.districts || {})[0]?.settings || {}
 export const today = (s) => s.cache.today || new Date().toISOString().slice(0, 10)
+
+// Days a Saturday message may stay without "received" before the civil surgeon sees it.
+export const unreadDays = (s) => Number(Object.values(s.cache.tables.districts || {})[0]?.settings?.unread_days) || 3
+export const daysBetween = (a, b) => Math.round((Date.parse(b) - Date.parse(a)) / 86400000)

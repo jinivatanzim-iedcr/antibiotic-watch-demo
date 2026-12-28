@@ -6,7 +6,7 @@ import { Btn, Card, Note, Pill, Empty } from '../../ui/kit.jsx'
 import CardView from '../../ui/CardView.jsx'
 import { TaskList, VisitForm, VisitLog } from './Visits.jsx'
 import { weekLabel, dateLabel } from '../../engine/calc.js'
-import { byId, cornerName } from '../../select.js'
+import { byId, cornerName, unreadDays } from '../../select.js'
 
 export default function C2() {
   const role = useStore((s) => s.cache.me?.role)
@@ -46,6 +46,7 @@ function Inbox() {
   return (<>
     {openCard && <Card title={t('printCard')} right={<><Btn onClick={() => print()}>{t('print')}</Btn> <Btn onClick={() => setOpenCard(null)}>{t('back')}</Btn></>}><CardView payload={openCard.payload} lang="bn" /></Card>}
     <Card title={t('inbox')}>
+      <p className="mut small">{t('receiveBy', { d: t.num(unreadDays(s)) })}</p>
       <ul className="list">{msgs.slice(0, 40).map((m) => {
         const k = cards[m.corner_id + m.week_start]
         const got = k && receipts.find((r) => r.item_type === 'card' && r.item_id === k.id && r.user_id !== me.user_id)
