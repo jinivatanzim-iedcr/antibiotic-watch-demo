@@ -8,10 +8,10 @@ import m3 from '../../../supabase/migrations/20261223000003_api.sql?raw'
 import m4 from '../../../supabase/migrations/20261223000004_rls.sql?raw'
 import seed from '../../../supabase/demo/demo_seed.sql?raw'
 
-const DB_NAME = 'idb://aw-demo-v1'
+const DB_NAME = 'idb://aw-demo-v2'
 let dbPromise = null
 let offlineSim = false
-const SESSION_KEY = 'aw-demo-session'
+const SESSION_KEY = 'aw-demo-session-v2'
 
 async function open(onProgress) {
   const { PGlite } = await import('@electric-sql/pglite')
@@ -69,7 +69,7 @@ export default {
   async reset() {
     try { const d = await db(); await d.close() } catch { /* ignore */ }
     dbPromise = null
-    await new Promise((res) => { const q = indexedDB.deleteDatabase('/pglite/aw-demo-v1'); q.onsuccess = q.onerror = q.onblocked = () => res() })
+    await new Promise((res) => { const q = indexedDB.deleteDatabase('/pglite/aw-demo-v2'); q.onsuccess = q.onerror = q.onblocked = () => res() })
     localStorage.removeItem(SESSION_KEY)
   }
 }

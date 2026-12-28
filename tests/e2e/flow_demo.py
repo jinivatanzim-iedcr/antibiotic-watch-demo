@@ -51,7 +51,6 @@ async def do_count(pg, first, last, max_rows=None, abx_every=4):
         lab = await pg.locator('.card label span').first.inner_text()
         await pg.fill('.card input', '9' + str(k)); k += 1
         await pg.click('button:has-text("Lock this answer")')
-    await pg.fill('label:has-text("syrup") input', '44')
     await pg.click('button:has-text("Save the count")')
     return picks
 

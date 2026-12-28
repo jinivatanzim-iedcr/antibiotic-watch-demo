@@ -57,7 +57,7 @@ begin
   perform pg_temp.ok('UHC C double check: 3 match, 2 differ, resolved', exists (select 1 from public.checks ch join public.counts c on c.id = ch.count_id where c.corner_id = cc and c.week_start = w16 and matches = 3 and differs = 2 and c.check_status = 'resolved'));
   perform pg_temp.ok('UHC B: blanks 11 of 50 -> recording flag and task', exists (select 1 from public.flags f join public.corners k on k.id = f.corner_id where k.name_en = 'UHC B' and f.kind = 'recording' and f.status = 'open')
     and exists (select 1 from public.tasks x join public.corners k on k.id = x.corner_id where k.name_en = 'UHC B' and x.kind = 'blanks'));
-  perform pg_temp.ok('UHC D: syrup alarm task', exists (select 1 from public.tasks where corner_id = cd and kind = 'syrup'));
+  perform pg_temp.ok('UHC D: no syrup alarm (dispensary check removed)', not exists (select 1 from public.tasks where corner_id = cd and kind = 'syrup'));
   perform pg_temp.ok('UHC F: pneumonia share alarm task', exists (select 1 from public.tasks x join public.corners k on k.id = x.corner_id where k.name_en = 'UHC F' and x.kind = 'pneumonia_share'));
   perform pg_temp.ok('UHC G: diarrhoea flag confirmed by the visit', exists (select 1 from public.flags f join public.corners k on k.id = f.corner_id where k.name_en = 'UHC G' and f.illness = 'diarrhoea' and f.confirmed and f.status = 'open'));
   perform pg_temp.ok('no fixed 40% cut-off: limits differ with n', (select count(distinct round(limit_line, 3)) from public.indicators where illness = 'cough_cold' and limit_line is not null) >= 2);

@@ -1,4 +1,4 @@
-// Supervision: the task list, the visit form (parent check, blind recount, dispensary book) and the visit log.
+// Supervision: the task list, the visit form (parent check, blind recount) and the visit log.
 import React, { useState } from 'react'
 import { useStore, rows, enqueue } from '../../store/store.js'
 import { useT } from '../../i18n.js'
@@ -64,7 +64,6 @@ export function VisitForm({ task, onDone }) {
   const [date, setDate] = useState(today)
   const [parents, setParents] = useState([{}, {}, {}, {}, {}])
   const [recount, setRecount] = useState({})
-  const [syrup, setSyrup] = useState({ bottles: '', register: '' })
   const [result, setResult] = useState(null)
   const [reason, setReason] = useState(null)
   const [action, setAction] = useState('')
@@ -83,7 +82,6 @@ export function VisitForm({ task, onDone }) {
       parent_checks: parentDone.map((p) => ({ illness: p.packet.illness, medicine: p.packet.illness === 'other' ? 'none' : p.packet.medicine, ref: p.ref,
         register_illness: p.register.illness, register_medicine: p.register.illness === 'other' ? 'none' : p.register.medicine })),
       recount: hidden.map((h) => ({ pick_id: h.id, illness: recount[h.id].illness, medicine: recount[h.id].illness === 'other' ? 'none' : recount[h.id].medicine })),
-      syrup_check: syrup.bottles !== '' ? { bottles: Number(syrup.bottles), register_abx: syrup.register === '' ? null : Number(syrup.register) } : null,
       result, reason, action_text: action
     })
     onDone()
@@ -115,10 +113,6 @@ export function VisitForm({ task, onDone }) {
       {hidden.map((h) => (<div key={h.id} style={{ borderTop: '1px solid var(--line)', paddingTop: 8 }}>
         <div className="rowhead">{t('serialShort')} {t.num(h.ref)}</div>
         <Answer value={recount[h.id]} onChange={(v) => setRecount((r) => ({ ...r, [h.id]: v }))} /></div>))}
-    </Card>
-    <Card title={t('dispensary')}>
-      <div className="grid2"><Field label={t('bottles')}><input inputMode="numeric" value={syrup.bottles} onChange={(e) => setSyrup({ ...syrup, bottles: e.target.value.replace(/\D/g, '') })} /></Field>
-        <Field label={t('registerAbx')}><input inputMode="numeric" value={syrup.register} onChange={(e) => setSyrup({ ...syrup, register: e.target.value.replace(/\D/g, '') })} /></Field></div>
     </Card>
     <Card title={t('result')}>
       <Choices value={result} onChange={setResult} options={RESULTS.map((r) => ({ value: r, label: t('res.' + r) }))} />

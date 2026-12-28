@@ -47,11 +47,10 @@ async def short_count(pg, first, rows=12):
             await pg.screenshot(path=f'/tmp/tapfail_{first}.png', full_page=True); print('tap failed at row', k); raise
     await pg.click('button:has-text("No more rows: end the count")')
     for _ in range(60):
-        if await pg.locator('label:has-text("syrup") input').count(): break
+        if await pg.locator('button:has-text("Save the count")').count(): break
         if await pg.locator('button:has-text("Lock this answer")').count():
             await pg.locator('.card input').last.fill(str(first + 500 + _)); await pg.click('button:has-text("Lock this answer")')
         await pg.wait_for_timeout(150)
-    await pg.fill('label:has-text("syrup") input', '40')
     await pg.click('button:has-text("Save the count")')
     await pg.wait_for_selector('text=Counted', timeout=15000)
 

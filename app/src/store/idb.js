@@ -1,7 +1,7 @@
 // A tiny key-value store on the phone (IndexedDB). Sensitive values are encrypted before they get here.
 import { MODE } from '../config.js'
 // The demo keeps its own store, so resetting the demo can never touch a real account's data in the same browser.
-const DB = MODE === 'demo' ? 'aw-local-demo' : 'aw-local', STORE = 'kv'
+const DB = MODE === 'demo' ? 'aw-local-demo-v2' : 'aw-local', STORE = 'kv'
 let dbp = null
 function open() {
   if (dbp) return dbp

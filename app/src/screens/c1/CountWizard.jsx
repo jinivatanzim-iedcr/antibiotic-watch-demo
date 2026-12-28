@@ -12,7 +12,7 @@ const countOf = (rs, ill) => rs.filter((r) => r.illness === ill).length
 export function newDraft(week, cornerId) {
   return { id: uuid(), week, cornerId, phase: 'setup', mode: 'serial', first: '', last: '', start: null, dayRows: '', startDate: null, startRow: null,
     pos: 0, day: 0, rowInDay: 0, rows: [], steps: [], pickPos: { cough_cold: randomPositions(PICKS.cough_cold, QUOTA.cough_cold), diarrhoea: randomPositions(PICKS.diarrhoea, QUOTA.diarrhoea) },
-    pending: null, refInput: '', topUp: null, syrup: '', syrupNA: false, checkerToday: true, createdAt: new Date().toISOString() }
+    pending: null, refInput: '', topUp: null, checkerToday: true, createdAt: new Date().toISOString() }
 }
 
 export default function CountWizard({ draft: initial, onDone, onCancel }) {
@@ -124,7 +124,7 @@ export default function CountWizard({ draft: initial, onDone, onCancel }) {
     </Card>)
   }
 
-  // ---------- step 3: top up the picks if the corner saw few children, then syrup and send ----------
+  // ---------- step 3: top up the picks if the corner saw few children, then send ----------
   return <Finish d={d} update={update} t={t} s={s} onDone={onDone} />
 }
 
@@ -163,7 +163,7 @@ function Finish({ d, update, t, s, onDone }) {
       id: d.id, corner_id: d.cornerId, week_start: d.week, mode: d.mode,
       first_serial: d.mode === 'serial' ? Number(d.first) : null, last_serial: d.mode === 'serial' ? Number(d.last) : null,
       start_serial: d.mode === 'serial' ? d.start : null, start_date: d.mode === 'date_row' ? d.startDate : null, start_row: d.startRow,
-      rows_looked: d.pos, syrup_bottles: d.syrupNA || d.syrup === '' ? null : Number(d.syrup), no_checker_today: !d.checkerToday,
+      rows_looked: d.pos, no_checker_today: !d.checkerToday,
       client_created_at: d.createdAt, device_id: navigator.userAgent.slice(0, 60),
       rows: d.rows.map(({ id, seq, illness, medicine, ref, is_pick }) => ({ id, seq, illness, medicine, ref: is_pick ? ref : null, is_pick }))
     }, { week: d.week, corner: d.cornerId, provisional: prov })
@@ -175,11 +175,9 @@ function Finish({ d, update, t, s, onDone }) {
     <div className="grid2">{prov.map((p) => (<div className="kpi" key={p.ill}><span className="mut">{t('ill.' + p.ill)}</span>
       <b>{t.num(p.x)} / {t.num(p.n)} ({t.num(pct(p.prop))})</b><span className="small">{t('gaveAbx')}{p.limit != null && p.status !== 'baseline' ? ` · ${t('limit')} ${t.num(pct(p.limit))}` : ''}</span>
       <div><span className={`pill ${p.status}`}>{t('st.' + p.status)}</span></div></div>))}</div>
-    <Field label={t('syrup')}><input inputMode="numeric" value={d.syrup} disabled={d.syrupNA} onChange={(e) => update({ syrup: e.target.value.replace(/\D/g, '') })} /></Field>
-    <label className="row small"><input type="checkbox" checked={d.syrupNA} onChange={(e) => update({ syrupNA: e.target.checked })} /> {t('syrupNA')}</label>
     <h3>{t('checkerToday')}</h3>
     <Choices value={d.checkerToday ? 'y' : 'n'} onChange={(v) => update({ checkerToday: v === 'y' })} options={[{ value: 'y', label: t('yes') }, { value: 'n', label: t('checkerNo') }]} />
     <div className="row"><Btn onClick={() => update({ phase: 'tap' })}>{t('back')}</Btn>
-      <Btn kind="pri" disabled={!d.syrupNA && d.syrup === ''} onClick={save}>{t('saveCount')}</Btn></div>
+      <Btn kind="pri" onClick={save}>{t('saveCount')}</Btn></div>
   </Card>)
 }

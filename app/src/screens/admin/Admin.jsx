@@ -93,16 +93,13 @@ function Settings() {
   const d = Object.values(s.cache.tables.districts || {})[0] || { settings: {} }
   const st = d.settings || {}
   const [f, setF] = useState({ offline_days: st.offline_days ?? 14, auto_send_cards: !!st.auto_send_cards, blank_alarm: st.blank_alarm ?? 0.2,
-    syrup_drop_ratio: st.syrup_drop_ratio ?? 0.5, syrup_stable_ratio: st.syrup_stable_ratio ?? 0.8, pilot_start: d.pilot_start || '' })
+    pilot_start: d.pilot_start || '' })
   return (<Card title={t('settings')}>
     <Field label={t('sPilot')}><input type="date" value={f.pilot_start} onChange={(e) => setF({ ...f, pilot_start: e.target.value })} /></Field>
     <Field label={t('sOfflineDays')}><input inputMode="numeric" value={f.offline_days} onChange={(e) => setF({ ...f, offline_days: e.target.value })} /></Field>
     <label className="row"><input type="checkbox" checked={f.auto_send_cards} onChange={(e) => setF({ ...f, auto_send_cards: e.target.checked })} /> {t('sAutoSend')}</label>
     <Field label={t('sBlank')}><input inputMode="decimal" value={f.blank_alarm} onChange={(e) => setF({ ...f, blank_alarm: e.target.value })} /></Field>
-    <Field label={t('sSyrupDrop')}><input inputMode="decimal" value={f.syrup_drop_ratio} onChange={(e) => setF({ ...f, syrup_drop_ratio: e.target.value })} /></Field>
-    <Field label={t('sSyrupStable')}><input inputMode="decimal" value={f.syrup_stable_ratio} onChange={(e) => setF({ ...f, syrup_stable_ratio: e.target.value })} /></Field>
-    <p className="small mut">{t('proposalNote')}</p>
     <Btn kind="pri" onClick={() => enqueue('aw_admin_settings', { pilot_start: f.pilot_start, settings: { offline_days: Number(f.offline_days), auto_send_cards: f.auto_send_cards,
-      blank_alarm: Number(f.blank_alarm), syrup_drop_ratio: Number(f.syrup_drop_ratio), syrup_stable_ratio: Number(f.syrup_stable_ratio) } })}>{t('save')}</Btn>
+      blank_alarm: Number(f.blank_alarm) } })}>{t('save')}</Btn>
   </Card>)
 }

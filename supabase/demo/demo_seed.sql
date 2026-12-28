@@ -136,7 +136,7 @@ begin
         'id', cnt_id, 'corner_id', corner_ids[k], 'week_start', w, 'mode', 'serial',
         'first_serial', case when special = 'C16' then 1201 else start_ref - 177 end,
         'last_serial', case when special = 'C16' then 1640 else start_ref + 262 end,
-        'start_serial', start_ref, 'rows_looked', cn + dn + 25, 'syrup_bottles', case when codes[k] = 'D' then 48 - (wi % 2) else 40 + ((wi * 7 + k * 3) % 15) end,
+        'start_serial', start_ref, 'rows_looked', cn + dn + 25,
         'rows', demo.make_rows(cn, vx, dn, vd, nw, start_ref, special)));
       if special = 'C16' then   -- match the worked example in the proposal (serials 1381 ... 1423)
         update public.picks set assigned_to = case when ref in ('1381','1388','1400','1414','1423') then 'checker' else 'supervisor' end where count_id = cnt_id;

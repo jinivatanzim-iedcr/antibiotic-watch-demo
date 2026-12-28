@@ -159,12 +159,11 @@ function UhfpoCounts() {
     <Differences />
     {conflicts.length > 0 && <Card title={t('conflict')}><ul className="list">{conflicts.map((c) => <li key={c.id}>{cornerName(corners[c.corner_id], t.lang)} · {t('conf.' + c.reason)} <span className="mut small">{c.created_at.slice(0, 10)}</span></li>)}</ul></Card>}
     <Card title={t('counts')}>
-      <div className="scroll"><table><thead><tr><th>{t('week')}</th><th>{t('corner')}</th><th>{t('dcAgree')}</th><th>{t('notWritten')}</th><th>{t('syrup').split('(')[0]}</th></tr></thead>
+      <div className="scroll"><table><thead><tr><th>{t('week')}</th><th>{t('corner')}</th><th>{t('dcAgree')}</th><th>{t('notWritten')}</th></tr></thead>
         <tbody>{counts.slice(0, 60).map((c) => { const ch = checks[c.id], qq = q[c.corner_id + c.week_start]
           return (<tr key={c.id}><td>{weekLabel(c.week_start, t.lang)}</td><td>{cornerName(corners[c.corner_id], t.lang)}</td>
             <td>{ch ? t('checkResult', { m: ch.matches, n: ch.matches + ch.differs }) : <Pill s="above">{c.no_checker_today ? t('notDoubleChecked') : t('chk.pending')}</Pill>} <span className="mut small">{t('chk.' + c.check_status)}</span></td>
-            <td>{qq ? <Pill s={qq.blank_share > 0.2 ? 'red' : 'within'}>{t.num(qq.not_written)}/{t.num(qq.n_counted)}</Pill> : '–'}</td>
-            <td>{c.syrup_bottles == null ? '–' : t.num(c.syrup_bottles)}</td></tr>)
+            <td>{qq ? <Pill s={qq.blank_share > 0.2 ? 'red' : 'within'}>{t.num(qq.not_written)}/{t.num(qq.n_counted)}</Pill> : '–'}</td></tr>)
         })}</tbody></table></div>
     </Card>
   </>)
