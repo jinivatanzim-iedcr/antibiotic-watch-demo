@@ -8,18 +8,25 @@ import m3 from '../../../supabase/migrations/20261223000003_api.sql?raw'
 import m4 from '../../../supabase/migrations/20261223000004_rls.sql?raw'
 import seed from '../../../supabase/demo/demo_seed.sql?raw'
 
-const DB_NAME = 'idb://aw-demo-v2'
+// Each reset moves to a new database name. Deleting the old one can wait for ever when another tab has it open,
+// so the fresh demo must never depend on that delete.
+const GEN_KEY = 'aw-demo-gen'
+let memGen = 0
+const gen = () => { try { return Number(localStorage.getItem(GEN_KEY)) || memGen } catch { return memGen } }
+const dbName = (g) => 'aw-demo-v3-' + g
+const drop = (name) => { try { indexedDB.deleteDatabase('/pglite/' + name) } catch { /* best effort */ } }
 let dbPromise = null
 let offlineSim = false
 const SESSION_KEY = 'aw-demo-session-v2'
 
 async function open(onProgress) {
+  drop('aw-demo-v1'); drop('aw-demo-v2'); if (gen() > 0) drop(dbName(gen() - 1))
   const { PGlite } = await import('@electric-sql/pglite')
   const { default: b64 } = await import('../../node_modules/@electric-sql/pglite/dist/pglite.data?b64')
   const bytes = Uint8Array.from(atob(b64), (c) => c.charCodeAt(0))
   const fsBundle = () => new Blob([bytes])
   let db
-  try { db = new PGlite(DB_NAME, { fsBundle: fsBundle() }); await db.waitReady } catch {
+  try { db = new PGlite('idb://' + dbName(gen()), { fsBundle: fsBundle() }); await db.waitReady } catch {
     db = new PGlite({ fsBundle: fsBundle() }); await db.waitReady   // memory only: the demo resets when the page reloads
   }
   const ok = (await db.query("select to_regclass('public.districts') is not null as ok")).rows[0].ok
@@ -33,6 +40,9 @@ async function open(onProgress) {
 }
 
 function db(onProgress) { if (!dbPromise) dbPromise = open(onProgress); return dbPromise }
+
+// Another tab restarted the demo: this tab starts again too, so both show the same data.
+if (typeof window !== 'undefined') window.addEventListener('storage', (e) => { if (e.key === GEN_KEY) location.reload() })
 
 export default {
   mode: 'demo',
@@ -67,9 +77,9 @@ export default {
     } catch (e) { throw classify(e) }
   },
   async reset() {
-    try { const d = await db(); await d.close() } catch { /* ignore */ }
-    dbPromise = null
-    await new Promise((res) => { const q = indexedDB.deleteDatabase('/pglite/aw-demo-v2'); q.onsuccess = q.onerror = q.onblocked = () => res() })
     localStorage.removeItem(SESSION_KEY)
+    memGen = gen() + 1
+    try { localStorage.setItem(GEN_KEY, String(memGen)) } catch { /* memory only */ }
+    dbPromise = null
   }
 }

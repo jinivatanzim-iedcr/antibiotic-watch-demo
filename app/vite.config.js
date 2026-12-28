@@ -45,6 +45,9 @@ export default defineConfig(({ mode }) => ({
         ]
       },
       workbox: {
+        skipWaiting: true,      // a new version takes over at once, so nobody keeps seeing an old copy
+        clientsClaim: true,
+        cleanupOutdatedCaches: true,
         globPatterns: mode === 'demo' ? ['**/*.{js,css,html,png,svg,wasm}'] : ['**/*.{js,css,html,png,svg}'],
         maximumFileSizeToCacheInBytes: 30 * 1024 * 1024,
         navigateFallback: 'index.html'

@@ -18,7 +18,7 @@ const mem = new Map()       // used only where the browser offers no IndexedDB (
 let useMem = false
 async function tx(mode, fn) {
   if (!useMem) { try { await open() } catch { useMem = true } }
-  if (useMem) { const store = { get: (k) => ({ result: mem.get(k) }), put: (v, k) => { mem.set(k, v) }, delete: (k) => mem.delete(k), getAllKeys: () => ({ result: [...mem.keys()] }) }; return fn(store)?.result }
+  if (useMem) { const store = { get: (k) => ({ result: mem.get(k) }), put: (v, k) => { mem.set(k, v) }, delete: (k) => mem.delete(k), clear: () => mem.clear(), getAllKeys: () => ({ result: [...mem.keys()] }) }; return fn(store)?.result }
   const db = await open()
   return new Promise((resolve, reject) => {
     const t = db.transaction(STORE, mode)
@@ -33,5 +33,6 @@ export const idb = {
   set: (k, v) => tx('readwrite', (s) => s.put(v, k)),
   del: (k) => tx('readwrite', (s) => s.delete(k)),
   keys: () => tx('readonly', (s) => s.getAllKeys()),
-  async clearAll() { mem.clear(); if (useMem) return; const db = await open(); db.close(); dbp = null; await new Promise((r) => { const q = indexedDB.deleteDatabase(DB); q.onsuccess = q.onerror = q.onblocked = () => r() }) }
+  // Empties the store. It is not deleted: a delete waits for every other open tab and could block the app.
+  async clearAll() { mem.clear(); if (!useMem) await tx('readwrite', (s) => s.clear()) }
 }
